@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffaf2"/><stop offset=".62" stop-color="#e9dbc4"/><stop offset="1" stop-color="#214b3e"/></linearGradient><linearGradient id="g" x1="0" x2="1"><stop stop-color="#9b6d25"/><stop offset=".5" stop-color="#f5d789"/><stop offset="1" stop-color="#a3752c"/></linearGradient><radialGradient id="m" cx="36%" cy="28%" r="64%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#efe0c8"/><stop offset="1" stop-color="#b58a44"/></radialGradient></defs>
+  <rect width="900" height="1125" fill="url(#b)"/>
+  <path d="M450 206c134 150 226 282 226 420 0 146-96 250-226 250S224 772 224 626c0-138 92-270 226-420Z" fill="none" stroke="url(#g)" stroke-width="16"/>
+  <g transform="translate(450 560)" stroke="url(#g)" stroke-width="10">
+    <path d="M0-172c45 82 45 142 0 184-45-42-45-102 0-184Z" fill="url(#m)"/>
+    <path d="M172 0c-82 45-142 45-184 0 42-45 102-45 184 0Z" fill="url(#m)"/>
+    <path d="M0 172c-45-82-45-142 0-184 45 42 45 102 0 184Z" fill="url(#m)"/>
+    <path d="M-172 0c82-45 142-45 184 0-42 45-102 45-184 0Z" fill="url(#m)"/>
+    <circle r="44" fill="#fdf9ef"/>
+  </g>
+</svg>

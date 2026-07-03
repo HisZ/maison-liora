@@ -1,0 +1,18 @@
+---
+import { localizedPath, t, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = t(lang);
+---
+
+<footer class="footer">
+  <div class="container">
+    <span class="font-display">{dict.brand}</span>
+    <span>{lang === "zh" ? "原创高级珠宝展示站 · 微信 / 小红书咨询占位" : "Original fine jewellery showcase · WeChat / RED placeholders"}</span>
+    <a href={localizedPath(lang, "/contact")}>{dict.cta}</a>
+  </div>
+</footer>

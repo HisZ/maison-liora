@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { collections, languages, products, type Lang } from "../../data/site";
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = {
+  zh: {
+    title: "系列 | 莉奥拉珠宝",
+    description: "Maison Liora 三个原创高级珠宝系列。",
+    heading: "系列不是分类，而是光线的记忆。",
+    intro: "每个系列都围绕自然符号展开，却保持不同的情绪：明亮花影、温柔月光、金色花园。",
+    pieces: "系列作品",
+  },
+  en: {
+    title: "Collections | Maison Liora",
+    description: "Three original Maison Liora fine jewellery collections.",
+    heading: "A collection is not a category, but a memory of light.",
+    intro: "Each collection begins with nature, then keeps its own mood: bright florals, lunar softness, golden gardens.",
+    pieces: "Jewels in the Collection",
+  },
+}[lang];
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.description}>
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Collections" title={copy.heading} description={copy.intro} />
+      <div class="collection-grid">
+        {
+          collections.map((collection) => (
+            <article class="collection-card card" id={collection.slug}>
+              <div class="image-frame">
+                <img src={collection.image} alt={lang === "zh" ? collection.titleZh : collection.titleEn} width="900" height="1125" />
+              </div>
+              <div>
+                <span class="eyebrow">{collection.name}</span>
+                <h3 class="font-display">{lang === "zh" ? collection.titleZh : collection.titleEn}</h3>
+                <p>{lang === "zh" ? collection.descriptionZh : collection.descriptionEn}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {collections.map((collection) => (
+    <section class="section">
+      <div class="container">
+        <SectionHeading eyebrow={collection.name} title={copy.pieces} />
+        <div class="product-grid">
+          {products.filter((product) => product.collection === collection.slug).map((product) => <ProductCard product={product} lang={lang} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+</BaseLayout>

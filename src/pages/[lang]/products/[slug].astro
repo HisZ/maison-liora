@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProductCard from "../../../components/ProductCard.astro";
+import { getCollection, languages, products, productDescription, productName, t, type Lang } from "../../../data/site";
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) => products.map((product) => ({ params: { lang, slug: product.slug }, props: { product } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { product } = Astro.props;
+const dict = t(lang);
+const collection = getCollection(product.collection);
+const related = products.filter((item) => item.slug !== product.slug && item.collection === product.collection).slice(0, 3);
+const copy = {
+  zh: {
+    contact: "通过微信 / 小红书咨询",
+    related: "同系列作品",
+    titleSuffix: " | 莉奥拉珠宝",
+    note: "价格为展示区间，实际以材质、尺寸与定制细节确认为准。",
+  },
+  en: {
+    contact: "Ask on WeChat / RED",
+    related: "More from this Collection",
+    titleSuffix: " | Maison Liora",
+    note: "Shown price is indicative and depends on material, sizing and bespoke details.",
+  },
+}[lang];
+---
+
+<BaseLayout lang={lang} title={`${productName(product, lang)}${copy.titleSuffix}`} description={productDescription(product, lang)}>
+  <section class="section">
+    <div class="container detail-grid">
+      <div>
+        <div class="image-frame gallery-main" data-lightbox-trigger>
+          <img data-main-image src={product.images[0]} alt={productName(product, lang)} width="1000" height="1000" />
+        </div>
+        <div class="thumb-row">
+          {product.images.map((image) => (
+            <button type="button" data-thumb={image} aria-label={productName(product, lang)}>
+              <img src={image} alt="" width="300" height="300" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="detail-copy">
+        <span class="eyebrow">{collection?.name}</span>
+        <h1 class="font-display">{productName(product, lang)}</h1>
+        <p style="color:var(--muted);line-height:1.9;font-size:1.05rem;">{productDescription(product, lang)}</p>
+        <dl class="spec-list">
+          <div><dt>{dict.specs.collection}</dt><dd>{lang === "zh" ? collection?.titleZh : collection?.titleEn}</dd></div>
+          <div><dt>{dict.specs.material}</dt><dd>{product.materials}</dd></div>
+          <div><dt>{dict.specs.stones}</dt><dd>{product.stones}</dd></div>
+          <div><dt>{dict.specs.price}</dt><dd>{product.priceRange}</dd></div>
+        </dl>
+        <p style="color:var(--muted);font-size:.92rem;">{copy.note}</p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href={`/${lang}/contact`}>{copy.contact}</a>
+          <a class="btn" href={`/${lang}/products`}>{dict.nav.products}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">{collection?.name}</span>
+        <h2 class="font-display">{copy.related}</h2>
+      </div>
+      <div class="product-grid">
+        {related.map((item) => <ProductCard product={item} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <div class="lightbox" data-lightbox data-open="false" role="dialog" aria-modal="true" aria-label={productName(product, lang)}>
+    <img data-lightbox-image src={product.images[0]} alt={productName(product, lang)} />
+  </div>
+</BaseLayout>
+
+<script>
+  const mainImage = document.querySelector("[data-main-image]");
+  const thumbs = document.querySelectorAll("[data-thumb]");
+  const lightbox = document.querySelector("[data-lightbox]");
+  const lightboxImage = document.querySelector("[data-lightbox-image]");
+  const trigger = document.querySelector("[data-lightbox-trigger]");
+
+  thumbs.forEach((thumb) => {
+    thumb.addEventListener("click", () => {
+      const image = thumb.getAttribute("data-thumb");
+      if (image && mainImage instanceof HTMLImageElement) mainImage.src = image;
+      if (image && lightboxImage instanceof HTMLImageElement) lightboxImage.src = image;
+    });
+  });
+
+  trigger?.addEventListener("click", () => {
+    lightbox?.setAttribute("data-open", "true");
+  });
+
+  lightbox?.addEventListener("click", () => {
+    lightbox.setAttribute("data-open", "false");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") lightbox?.setAttribute("data-open", "false");
+  });
+</script>

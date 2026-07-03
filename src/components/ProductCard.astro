@@ -1,0 +1,29 @@
+---
+import { getCollection, localizedPath, productDescription, productName, t, type Lang } from "../data/site";
+import type { products } from "../data/site";
+
+interface Props {
+  product: (typeof products)[number];
+  lang: Lang;
+}
+
+const { product, lang } = Astro.props;
+const dict = t(lang);
+const collection = getCollection(product.collection);
+---
+
+<article class="product-card card" data-product-card data-category={product.category}>
+  <a href={localizedPath(lang, `/products/${product.slug}`)} aria-label={`${dict.viewProduct}: ${productName(product, lang)}`}>
+    <div class="image-frame">
+      <img src={product.images[0]} alt={productName(product, lang)} width="900" height="900" loading="lazy" />
+    </div>
+    <div>
+      <h3 class="font-display">{productName(product, lang)}</h3>
+      <p>{productDescription(product, lang)}</p>
+      <div class="product-meta">
+        <span>{collection?.name}</span>
+        <span>{dict.categories[product.category]}</span>
+      </div>
+    </div>
+  </a>
+</article>

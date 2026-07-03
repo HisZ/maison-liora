@@ -1,0 +1,61 @@
+---
+import { Menu, X } from "@lucide/astro";
+import { localizedPath, t, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = t(lang);
+const otherLang = lang === "zh" ? "en" : "zh";
+const links = [
+  [dict.nav.collections, "/collections"],
+  [dict.nav.products, "/products"],
+  [dict.nav.about, "/about"],
+  [dict.nav.contact, "/contact"],
+];
+---
+
+<header class="header">
+  <nav class="container nav" aria-label="Main navigation">
+    <div class="nav-links desktop-only">
+      <a href={localizedPath(lang)}>{dict.nav.home}</a>
+      {links.slice(0, 2).map(([label, path]) => <a href={localizedPath(lang, path)}>{label}</a>)}
+    </div>
+    <a class="brand font-display" href={localizedPath(lang)} aria-label={dict.brand}>
+      <strong>{dict.brandLatin}</strong>
+      <span>{dict.brand}</span>
+    </a>
+    <div class="nav-actions">
+      <div class="nav-links desktop-only">
+        {links.slice(2).map(([label, path]) => <a href={localizedPath(lang, path)}>{label}</a>)}
+        <a href={localizedPath(otherLang)}>{otherLang.toUpperCase()}</a>
+      </div>
+      <button class="icon-btn" type="button" data-menu-button aria-label="Open menu" aria-expanded="false">
+        <Menu size={19} data-menu-open />
+        <X size={19} data-menu-close hidden />
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-panel" data-mobile-panel data-open="false">
+    <a href={localizedPath(lang)}>{dict.nav.home}</a>
+    {links.map(([label, path]) => <a href={localizedPath(lang, path)}>{label}</a>)}
+    <a href={localizedPath(otherLang)}>{otherLang.toUpperCase()}</a>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector("[data-menu-button]");
+  const panel = document.querySelector("[data-mobile-panel]");
+  const openIcon = document.querySelector("[data-menu-open]");
+  const closeIcon = document.querySelector("[data-menu-close]");
+
+  button?.addEventListener("click", () => {
+    const isOpen = panel?.getAttribute("data-open") === "true";
+    panel?.setAttribute("data-open", String(!isOpen));
+    button.setAttribute("aria-expanded", String(!isOpen));
+    openIcon?.toggleAttribute("hidden", !isOpen);
+    closeIcon?.toggleAttribute("hidden", isOpen);
+  });
+</script>

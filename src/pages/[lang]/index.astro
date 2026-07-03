@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { collections, languages, localizedPath, products, t, type Lang } from "../../data/site";
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const dict = t(lang);
+const featured = products.filter((product) => product.featured);
+const copy = {
+  zh: {
+    title: "Maison Liora 莉奥拉珠宝",
+    description: "原创高级珠宝展示站，以法式自然诗意、珍珠光泽与金色花园为灵感。",
+    heroEyebrow: "Fine Jewellery Maison",
+    heroTitle: "让自然的幸运，停留在光里。",
+    heroBody: "Maison Liora 以花瓣、珍珠母贝与金色枝蔓为线索，创作适合日常仪式感的高级珠宝。",
+    collectionsTitle: "三个原创系列，写给不同光线。",
+    collectionsBody: "从花园晨光到月色珍珠，每个系列都保留轻盈、柔和和可佩戴的细节。",
+    storyTitle: "不复制经典，只回应自然。",
+    storyBody: "我们把幸运符号、植物轮廓和温润宝石重新组合，形成属于 Maison Liora 的静谧语言。",
+    featuredTitle: "精选作品",
+    contactTitle: "预约一次私享试看",
+    contactBody: "首版展示站暂不提供在线购买，可通过微信或小红书预约咨询、确认材质和定制细节。",
+  },
+  en: {
+    title: "Maison Liora Fine Jewellery",
+    description: "An original fine jewellery showcase inspired by poetic gardens, pearl glow and golden botanicals.",
+    heroEyebrow: "Fine Jewellery Maison",
+    heroTitle: "Natural luck, held in light.",
+    heroBody: "Maison Liora follows petals, mother-of-pearl and golden stems to create fine jewels for everyday ceremony.",
+    collectionsTitle: "Three collections, each written for a different light.",
+    collectionsBody: "From garden morning to lunar pearl, every collection keeps a light, wearable and intimate detail.",
+    storyTitle: "Not copied from icons, but answered by nature.",
+    storyBody: "Lucky emblems, botanical silhouettes and luminous stones are recomposed into Maison Liora's quiet language.",
+    featuredTitle: "Featured Jewels",
+    contactTitle: "Book a private viewing",
+    contactBody: "This showcase does not support online checkout. Contact us on WeChat or RED for materials, sizing and bespoke details.",
+  },
+}[lang];
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.description}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">{copy.heroEyebrow}</span>
+        <h1 class:list={["font-display", lang === "zh" && "font-zh"]}>{copy.heroTitle}</h1>
+        <p>{copy.heroBody}</p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href={localizedPath(lang, "/collections")}>{dict.viewCollections}</a>
+          <a class="btn" href={localizedPath(lang, "/contact")}>{dict.cta}</a>
+        </div>
+      </div>
+      <div class="image-frame hero-art">
+        <img src="/images/hero-jardin.svg" alt="Maison Liora floral jewellery hero" width="1200" height="1500" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Collections" title={copy.collectionsTitle} description={copy.collectionsBody} />
+      <div class="collection-grid">
+        {
+          collections.map((collection) => (
+            <article class="collection-card card">
+              <a href={localizedPath(lang, "/collections")}>
+                <div class="image-frame">
+                  <img src={collection.image} alt={lang === "zh" ? collection.titleZh : collection.titleEn} width="900" height="1125" loading="lazy" />
+                </div>
+                <div>
+                  <h3 class="font-display">{lang === "zh" ? collection.titleZh : collection.titleEn}</h3>
+                  <p>{lang === "zh" ? collection.descriptionZh : collection.descriptionEn}</p>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section story-band">
+    <div class="container story-grid">
+      <div class="image-frame">
+        <img src="/images/story-atelier.svg" alt="Maison Liora atelier" width="1000" height="760" loading="lazy" />
+      </div>
+      <SectionHeading eyebrow="Maison" title={copy.storyTitle} description={copy.storyBody} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Jewels" title={copy.featuredTitle} />
+      <div class="product-grid">
+        {featured.map((product) => <ProductCard product={product} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-panel">
+      <div class="contact-tile card">
+        <span class="eyebrow">Private Viewing</span>
+        <h2 class="font-display" style="font-size:clamp(2rem,4vw,4rem);margin:.7rem 0;color:var(--deep-green);">{copy.contactTitle}</h2>
+        <p style="color:var(--muted);line-height:1.8;">{copy.contactBody}</p>
+      </div>
+      <div class="contact-tile card">
+        <div class="qr">WeChat<br />QR</div>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href={localizedPath(lang, "/contact")}>{dict.cta}</a>
+          <a class="btn" href={localizedPath(lang, "/products")}>{dict.nav.products}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
